@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAYA AGROVET | Wholesale Grocery</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b110d;color:#f5f5f0}
+header{padding:17px 6%;display:flex;justify-content:space-between;align-items:center;background:#111c14;border-bottom:1px solid #293a2d;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:#b6e39a}
+.logo span{color:white}
+button{cursor:pointer;border:0;padding:12px 16px;border-radius:7px;font-weight:bold}
+.green{background:#a9d78d;color:#132313}
+.hero{padding:65px 8%;background:linear-gradient(110deg,#102417,#203c26)}
+.hero small{color:#b6e39a;letter-spacing:3px}
+h1{font-size:clamp(35px,7vw,60px);margin:18px 0}
+.hero p{color:#c1cfbf;line-height:1.7;max-width:550px}
+main{padding:35px 6%}
+.search{width:100%;padding:15px;margin:20px 0;background:#152219;color:white;border:1px solid #526651;border-radius:8px;font-size:16px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:10px 0 20px}
+.categories button{white-space:nowrap;background:#203427;color:#e9f5e5;border:1px solid #49634c}
+.categories button.active{background:#a9d78d;color:#132313}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card,.cart{background:#152219;border:1px solid #2c4230;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:155px;object-fit:cover;background:#263a2b}
+.info{padding:16px}
+.info p{color:#b7c4b5;margin:9px 0;font-size:14px;min-height:35px}
+.price{font-size:18px;color:#b6e39a;margin:12px 0}
+.info input,.field{width:100%;padding:11px;margin:8px 0;background:#0b110d;color:white;border:1px solid #526651;border-radius:6px}
+.info button{width:100%}
+.cart{padding:20px;margin-top:35px}
+.item{padding:13px 0;border-bottom:1px solid #344438;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.total{font-size:22px;margin:20px 0;color:#b6e39a}
+.checkout{width:100%;background:#a9d78d;color:#132313;font-size:16px}
+.note{font-size:12px;color:#9aa999;margin-top:12px;line-height:1.6}
+footer{text-align:center;padding:30px;color:#8c9a8b}
+.hidden{display:none}
+@media(max-width:550px){header{padding:14px 4%}main{padding:28px 4%}.hero{padding:48px 6%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MAYA <span>AGROVET</span></div>
+ <button class="green" onclick="document.getElementById('cart').scrollIntoView()">🛒 Cart <span id="count">0</span></button>
+</header>
+
+<section class="hero">
+ <small>WHOLESALE GROCERY & DRY FOOD</small>
+ <h1>Quality Food.<br>Trusted Supply.</h1>
+ <p>चावल, गेहूँ, दालें, Dry Fruits, मसाले और रोजमर्रा की राशन सामग्री के लिए आपका Wholesale Store.</p>
+ <br>
+ <button class="green" onclick="document.getElementById('shop').scrollIntoView()">सामान देखें →</button>
+</section>
+
+<main id="shop">
+ <h2>हमारे सभी प्रोडक्ट</h2>
+ <p class="note">Wholesale Supply • न्यूनतम मात्रा 25 kg प्रति प्रोडक्ट</p>
+ <input class="search" id="search" placeholder="🔍 सामान खोजें जैसे चावल, दाल, बादाम..." oninput="render()">
+ <div class="categories" id="categories"></div>
+ <div class="products" id="products"></div>
+
+ <section class="cart" id="cart">
+  <h2>आपका Wholesale Cart</h2>
+  <div id="items">Cart खाली है।</div>
+  <div class="total">Total: ₹<span id="total">0</span></div>
+  <h2>Delivery Details</h2>
+  <input class="field" id="name" placeholder="Customer / Business Name">
+  <input class="field" id="phone" placeholder="Mobile Number" type="tel">
+  <input class="field" id="email" placeholder="Email Address" type="email">
+  <textarea class="field" id="address" placeholder="पूरा Delivery Address"></textarea>
+  <button class="checkout" onclick="sendEnquiry()">WhatsApp पर Rate और Order पूछें</button>
+  <p class="note">सभी प्रोडक्ट के वास्तविक रेट कंपनी से पुष्टि के बाद दिए जाएंगे। अभी दिखाए गए उत्पादों की उपलब्धता और रेट पूछकर ही ऑर्डर पक्का होगा।</p>
+  <p class="note" id="status"></p>
+ </section>
+</main>
+
+<footer>
+ <h3>MAYA AGROVET</h3>
+ <p>Wholesale Grocery • Food Grains • Dry Food Products</p>
+ <p>Wadki, Pune, Maharashtra</p>
+ <p>© 2026 Maya Agrovet. All rights reserved.</p>
+</footer>
+
+<script>
+const groups = {
+ "सभी": [
+ ["rice","चावल","अनाज","Premium rice","https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"],
+ ["wheat","गेहूँ","अनाज","Quality wheat","https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=500"],
+ ["atta","आटा","अनाज","गेहूँ का आटा","https://images.unsplash.com/photo-1627485937980-221c88ac04f9?w=500"],
+ ["maida","मैदा","अनाज","मैदा","https://images.unsplash.com/photo-1627485937980-221c88ac04f9?w=500"],
+ ["suji","सूजी","अनाज","सूजी / रवा","https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=500"],
+ ["besan","बेसन","अनाज","चना बेसन","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["poha","पोहा","अनाज","पोहा","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["murmura","मुरमुरा","अनाज","मुरमुरा","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["dalia","दलिया","अनाज","गेहूँ दलिया","https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=500"],
+ ["chana","चना","दालें और बीन्स","साबुत चना","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["arhar","अरहर दाल","दालें और बीन्स","तुअर दाल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["moong","मूंग दाल","दालें और बीन्स","मूंग दाल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["masoor","मसूर दाल","दालें और बीन्स","मसूर दाल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["urad","उड़द दाल","दालें और बीन्स","उड़द दाल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["chana_dal","चना दाल","दालें और बीन्स","चना दाल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["rajma","राजमा","दालें और बीन्स","राजमा","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["kabuli_chana","काबुली चना","दालें और बीन्स","काबुली चना","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["lobia","लोबिया","दालें और बीन्स","लोबिया","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["almonds","बादाम","Dry Fruits","बादाम","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["cashews","काजू","Dry Fruits","काजू","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["raisins","किशमिश","Dry Fruits","किशमिश","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["walnuts","अखरोट","Dry Fruits","अखरोट","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["pistachios","पिस्ता","Dry Fruits","पिस्ता","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["dates","खजूर","Dry Fruits","खजूर","https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"],
+ ["peanuts","मूंगफली","Dry Fruits और Snacks","मूंगफली","https://images.unsplash.com/photo-1567892737950-30c4db37cd89?w=500"],
+ ["makhana","मखाना","Dry Fruits और Snacks","मखाना","https://images.unsplash.com/photo-1567892737950-30c4db37cd89?w=500"],
+ ["sattu","सत्तू","Dry Fruits और Snacks","चना सत्तू","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["sabudana","साबूदाना","Dry Fruits और Snacks","साबूदाना","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["vermicelli","सेवई","Dry Fruits और Snacks","सेवई","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["coconut","सूखा नारियल","Dry Fruits और Snacks","सूखा नारियल","https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500"],
+ ["turmeric","हल्दी","मसाले","हल्दी पाउडर / साबुत","https://images.unsplash.com/photo-1615485500704-8e990f9900f5?w=500"],
+ ["chilli","लाल मिर्च","मसाले","लाल मिर्च पाउडर","https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500"],
+ ["coriander","धनिया","मसाले","धनिया पाउडर / साबुत","https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500"],
+ ["cumin","जीरा","मसाले","जीरा","https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500"],
+ ["garam_masala","गरम मसाला","मसाले","गरम मसाला","https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500"],
+ ["black_pepper","काली मिर्च","मसाले","काली मिर्च","https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500"],
+ ["mustard_oil","सरसों तेल","तेल और राशन","सरसों तेल","https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"],
+ ["refined_oil","रिफाइंड तेल","तेल और राशन","खाद्य तेल","https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"],
+ ["ghee","घी","तेल और राशन","देसी घी","https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"],
+ ["sugar","चीनी","तेल और राशन","चीनी","https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=500"],
+ ["jaggery","गुड़","तेल और राशन","गुड़","https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=500"],
+ ["salt","नमक","तेल और राशन","खाने का नमक","https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=500"]
+]};
+
+const cart = {};
+let active = "सभी";
+let allProducts = [];
+
+async function loadProducts(){
+ try{
+  const response = await fetch("/api/products");
+  if(!response.ok) throw new Error("Products unavailable");
+  allProducts = await response.json();
+ }catch(e){
+  allProducts = [];
+ }
+ renderCategories();
+ render();
+}
+
+function renderCategories(){
+ const cats = ["सभी",...new Set(groups["सभी"].map(p=>p[2]))];
+ document.getElementById("categories").innerHTML = cats.map(c =>
+  `<button class="${active===c?'active':''}" onclick="choose('${c}')">${c}</button>`
+ ).join("");
+}
+
+function choose(c){active=c;renderCategories();render();}
+
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const list=groups["सभी"].filter(p=>
+  (active==="सभी"||p[2]===active) &&
+  (p[1].toLowerCase().includes(q)||p[2].toLowerCase().includes(q)||p[3].toLowerCase().includes(q))
+ );
+ document.getElementById("products").innerHTML=list.map(p=>{
+  const server=allProducts.find(x=>x.id===p[0]);
+  const available=!!server;
+  return `<div class="card">
+   <img src="${p[4]}" alt="${p[1]}" loading="lazy" onerror="this.style.display='none'">
+   <div class="info">
+    <h3>${p[1]}</h3>
+    <p>${p[3]}</p>
+    <div class="price">${available&&server.price!==null?'₹'+server.price+' / kg':'रेट पूछें'}</div>
+    <input type="number" id="qty_${p[0]}" min="25" max="10000" value="25" placeholder="मात्रा kg">
+    <button class="green" onclick="add('${p[0]}')">Cart में जोड़ें</button>
+   </div>
+  </div>`;
+ }).join("")||"<p>कोई सामान नहीं मिला।</p>";
+}
+
+function add(id){
+ const qty=Number(document.getElementById("qty_"+id).value);
+ if(!Number.isInteger(qty)||qty<25||qty>10000){
+  alert("न्यूनतम मात्रा 25 kg है।");
+  return;
+ }
+ cart[id]=(cart[id]||0)+qty;
+ updateCart();
+ alert("सामान Cart में जोड़ दिया गया।");
+}
+
+function updateCart(){
+ let count=0;
+ const names=Object.fromEntries(groups["सभी"].map(p=>[p[0],p[1]]));
+ document.getElementById("items").innerHTML=Object.entries(cart).map(([id,qty])=>{
+  count+=qty;
+  return `<div class="item"><span>${names[id]}<br>${qty} kg • रेट पूछें</span><button onclick="removeItem('${id}')">हटाएँ</button></div>`;
+ }).join("")||"Cart खाली है।";
+ document.getElementById("count").textContent=count;
+ document.getElementById("total").textContent="रेट की पुष्टि बाकी";
+}
+function removeItem(id){delete cart[id];updateCart();}
+
+function sendEnquiry(){
+ const name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const address=document.getElementById("address").value.trim();
+ if(!Object.keys(cart).length){alert("पहले सामान Cart में जोड़ें।");return;}
+ if(!name||!/^[6-9]\d{9}$/.test(phone)||!email||!address){
+  alert("नाम, सही मोबाइल, Email और पूरा पता भरें।");return;
+ }
+ const names=Object.fromEntries(groups["सभी"].map(p=>[p[0],p[1]]));
+ const lines=Object.entries(cart).map(([id,qty])=>`${names[id]} - ${qty} kg`).join("\n");
+ const msg=`MAYA AGROVET Wholesale Enquiry\nName: ${name}\nPhone: ${phone}\nEmail: ${email}\nAddress: ${address}\n\nProducts:\n${lines}\n\nPlease share availability and wholesale rates.`;
+ const url="https://wa.me/?text="+encodeURIComponent(msg);
+ document.getElementById("status").textContent="WhatsApp खुल रहा है...";
+ window.open(url,"_blank");
+}
+loadProducts();
+updateCart();
+</script>
+</body>
+</html>
